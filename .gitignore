@@ -1,0 +1,28 @@
+# Dependencies
+node_modules/
+.pnpm-store/
+.corepack/
+
+# Next.js & build outputs
+.next/
+out/
+dist/
+*.tsbuildinfo
+
+# Environment & secrets
+.env
+.env.*
+!.env.example
+*.age
+*.pem
+*.key
+
+# Local media & test outputs
+media-local/
+coverage/
+playwright-report/
+test-results/
+
+# OS & editor
+.DS_Store
+Thumbs.db

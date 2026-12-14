@@ -1,0 +1,31 @@
+name: Sauvegarde quotidienne chiffrée (PostgreSQL → R2)
+
+on:
+  schedule:
+    - cron: '0 2 * * *'
+  workflow_dispatch:
+
+jobs:
+  backup:
+    name: pg_dump chiffré age → Cloudflare R2 (§16.6)
+    runs-on: ubuntu-latest
+    environment: production
+    if: vars.ENABLE_DB_BACKUP == 'true'
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Installer outils PostgreSQL 17, age & awscli
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq postgresql-client age awscli
+
+      - name: Exécuter la sauvegarde chiffrée
+        env:
+          DATABASE_URL_DIRECT: ${{ secrets.DATABASE_URL_DIRECT }}
+          BACKUP_AGE_PUBLIC_KEY: ${{ secrets.BACKUP_AGE_PUBLIC_KEY }}
+          S3_ENDPOINT: ${{ secrets.BACKUP_S3_ENDPOINT }}
+          S3_BUCKET: ${{ secrets.BACKUP_S3_BUCKET }}
+          AWS_ACCESS_KEY_ID: ${{ secrets.BACKUP_S3_ACCESS_KEY_ID }}
+          AWS_SECRET_ACCESS_KEY: ${{ secrets.BACKUP_S3_SECRET_ACCESS_KEY }}
+          AWS_DEFAULT_REGION: auto
+        run: bash scripts/backup-encrypted.sh

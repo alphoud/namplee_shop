@@ -1,0 +1,101 @@
+@import 'tailwindcss';
+
+:root {
+  /* Palette normative Namp'lee (§14.4) */
+  --color-karite: #f7f2ea;
+  --color-lin: #ede5d8;
+  --color-pierre: #d9cebd;
+  --color-encre: #221b24;
+  --color-encre-douce: #5a5060;
+  --color-aubergine: #3b2752;
+  --color-violet-namplee: #9670d4;
+  --color-orchidee: #e66bb0;
+  --color-fil-or: #e8b96a;
+  --color-succes: #3f6b4a;
+  --color-alerte: #9a3b2e;
+
+  /* Typographie abstraite (§14.5) : Fraunces (repli Reckless Neue) + Albert Sans (repli Haffer) */
+  --font-display: 'Fraunces Variable', Georgia, 'Times New Roman', serif;
+  --font-text: 'Albert Sans Variable', system-ui, -apple-system, 'Segoe UI', sans-serif;
+
+  /* Rayons & transitions (§14.6) */
+  --radius-field: 4px;
+  --radius-card: 6px;
+  --radius-chip: 999px;
+  --ease-namplee: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+html {
+  background-color: var(--color-karite);
+  color: var(--color-encre);
+  scroll-behavior: smooth;
+}
+
+body {
+  background-color: var(--color-karite);
+  color: var(--color-encre);
+  font-family: var(--font-text);
+  font-size: 17px;
+  line-height: 1.55;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+/* Typographie Display (§14.5) */
+.font-display {
+  font-family: var(--font-display);
+  font-weight: 400;
+  font-variation-settings: 'SOFT' 100, 'WONK' 0;
+}
+
+h1.font-display,
+.text-display-lg {
+  letter-spacing: -0.01em;
+}
+
+/* Motif signature parallélogramme (§14.3 & §14.6) */
+.badge-parallelogram {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  transform: skewX(-12deg);
+  border-radius: 4px;
+}
+
+.badge-parallelogram > * {
+  transform: skewX(12deg);
+}
+
+/* Fil d'or 1px (§14.3 — jamais en aplat) */
+.hairline-gold {
+  border-color: var(--color-fil-or);
+}
+
+.divider-gold {
+  height: 1px;
+  background-color: var(--color-fil-or);
+  border: 0;
+}
+
+/* Focus accessible WCAG 2.2 AA (§14.6 & §15.3) */
+:where(a, button, input, select, textarea, summary, [tabindex]):focus-visible {
+  outline: 2px solid var(--color-aubergine);
+  outline-offset: 2px;
+}
+
+/* Cibles tactiles ≥ 44x44px */
+.touch-target {
+  min-height: 44px;
+  min-width: 44px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

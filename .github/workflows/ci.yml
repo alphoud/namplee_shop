@@ -1,0 +1,116 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  secrets:
+    name: Détection de secrets (Gitleaks — R5)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: gitleaks/gitleaks-action@v2
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+  quality:
+    name: Qualité, Types, Frontières & Unit Tests
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 10.12.1
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm run lint
+      - run: pnpm run typecheck
+      - run: pnpm run depcruise
+      - run: pnpm run db:check:commerce
+      - run: pnpm run test:unit
+
+  integration:
+    name: Migrations, Seeds & Intégration (Postgres 17)
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:17-alpine
+        env:
+          POSTGRES_USER: namplee
+          POSTGRES_PASSWORD: namplee_ci_password
+          POSTGRES_DB: namplee_test
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd pg_isready
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    env:
+      APP_ENV: local
+      APP_ROLE: web
+      APP_BASE_URL: http://127.0.0.1:3000
+      DATABASE_URL: postgresql://namplee:namplee_ci_password@127.0.0.1:5432/namplee_test
+      DATABASE_URL_DIRECT: postgresql://namplee:namplee_ci_password@127.0.0.1:5432/namplee_test
+      TEST_DATABASE_URL: postgresql://namplee:namplee_ci_password@127.0.0.1:5432/namplee_test
+      PAYLOAD_SECRET: ci-payload-secret-key-at-least-32-chars-long
+      BETTER_AUTH_SECRET: ci-better-auth-secret-key-at-least-32-chars
+      S3_ENDPOINT: http://127.0.0.1:9000
+      S3_REGION: us-east-1
+      S3_BUCKET: namplee-media
+      S3_ACCESS_KEY_ID: ci_minio
+      S3_SECRET_ACCESS_KEY: ci_minio_secret
+      MEDIA_PUBLIC_BASE_URL: http://127.0.0.1:9000/namplee-media
+      EMAIL_PROVIDER: console
+      EMAIL_FROM: Namp'lee <bonjour@namplee.local>
+      WHATSAPP_PROVIDER: click_to_chat
+      TURNSTILE_SITE_KEY: 1x00000000000000000000AA
+      TURNSTILE_SECRET_KEY: 1x0000000000000000000000000000000AA
+      RATE_LIMITER: postgres
+      JOB_RUNNER: http_tick
+      JOBS_TICK_SECRET: ci-jobs-tick-secret-at-least-24-chars
+      CDN_PURGER: none
+      LLM_PROVIDER: gemini
+      LLM_MODEL: gemini-3.1-flash-lite
+      PAYMENT_PROVIDERS: manual
+      DELIVERY_PROVIDERS: manual
+      WOLOF_ENABLED: 'false'
+      IP_HASH_SALT: ci-ip-hash-salt-16chars
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 10.12.1
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm run db:migrate
+      - run: pnpm run db:seed
+      - run: pnpm run db:seed
+      - run: pnpm run test:integration
+      - run: pnpm run build
+
+  docker:
+    name: Build Docker Standalone (§16.3)
+    needs: [quality]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: docker/setup-buildx-action@v3
+      - uses: docker/build-push-action@v6
+        with:
+          context: .
+          file: docker/Dockerfile
+          push: false
+          load: false
+          cache-from: type=gha
+          cache-to: type=gha,mode=max

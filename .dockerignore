@@ -1,0 +1,14 @@
+# Empêche toute fuite de secrets ou d'artefacts locaux dans les images Docker (R5)
+.git
+.gitignore
+.env
+.env.*
+!.env.example
+node_modules
+.next
+test-results
+playwright-report
+coverage
+*.log
+*.tsbuildinfo
+docs/assets

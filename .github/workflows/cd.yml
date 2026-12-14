@@ -1,0 +1,173 @@
+name: CD — Staging & Production (Cloud Run)
+
+on:
+  push:
+    branches: [main]
+    tags: ['v*.*.*']
+  workflow_dispatch:
+    inputs:
+      target:
+        description: 'Environnement cible (staging | production)'
+        required: true
+        default: 'staging'
+        type: choice
+        options:
+          - staging
+          - production
+
+permissions:
+  contents: read
+  id-token: write
+
+jobs:
+  deploy-staging:
+    name: Déploiement Staging (Cloud Run)
+    if: >-
+      (github.event_name == 'push' && github.ref == 'refs/heads/main') ||
+      (github.event_name == 'workflow_dispatch' && inputs.target == 'staging')
+    runs-on: ubuntu-latest
+    environment: staging
+    steps:
+      - name: Vérifier activation GCP
+        id: gcp_check
+        run: |
+          if [ -z "${{ vars.GCP_PROJECT_ID }}" ] || [ -z "${{ vars.GCP_WORKLOAD_IDENTITY_PROVIDER }}" ]; then
+            echo "enabled=false" >> "$GITHUB_OUTPUT"
+            echo "GCP_PROJECT_ID ou GCP_WORKLOAD_IDENTITY_PROVIDER non configuré — déploiement staging ignoré (voir docs/DEPLOIEMENT_ETAPE_1_14.md)."
+          else
+            echo "enabled=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      - uses: actions/checkout@v4
+        if: steps.gcp_check.outputs.enabled == 'true'
+
+      - uses: pnpm/action-setup@v4
+        if: steps.gcp_check.outputs.enabled == 'true'
+        with:
+          version: 10.12.1
+
+      - uses: actions/setup-node@v4
+        if: steps.gcp_check.outputs.enabled == 'true'
+        with:
+          node-version: 24
+          cache: pnpm
+
+      - name: Installer dépendances et exécuter les migrations (§5.2)
+        if: steps.gcp_check.outputs.enabled == 'true'
+        env:
+          DATABASE_URL: ${{ secrets.DATABASE_URL_DIRECT }}
+          DATABASE_URL_DIRECT: ${{ secrets.DATABASE_URL_DIRECT }}
+          PAYLOAD_SECRET: ${{ secrets.PAYLOAD_SECRET }}
+        run: |
+          pnpm install --frozen-lockfile
+          pnpm run db:migrate
+
+      - name: Authentification GCP (Workload Identity Federation)
+        if: steps.gcp_check.outputs.enabled == 'true'
+        uses: google-github-actions/auth@v2
+        with:
+          workload_identity_provider: ${{ vars.GCP_WORKLOAD_IDENTITY_PROVIDER }}
+          service_account: ${{ vars.GCP_SERVICE_ACCOUNT }}
+
+      - name: Configurer Docker Artifact Registry
+        if: steps.gcp_check.outputs.enabled == 'true'
+        run: gcloud auth configure-docker "${{ vars.GCP_REGION }}-docker.pkg.dev" --quiet
+
+      - name: Construire et publier l'image Docker
+        if: steps.gcp_check.outputs.enabled == 'true'
+        env:
+          IMAGE_URI: ${{ vars.GCP_REGION }}-docker.pkg.dev/${{ vars.GCP_PROJECT_ID }}/${{ vars.ARTIFACT_REPO }}/namplee:${{ github.sha }}
+        run: |
+          docker build -f docker/Dockerfile -t "$IMAGE_URI" .
+          docker push "$IMAGE_URI"
+
+      - name: Déployer sur Cloud Run (staging)
+        if: steps.gcp_check.outputs.enabled == 'true'
+        id: deploy
+        uses: google-github-actions/deploy-cloudrun@v2
+        with:
+          service: ${{ vars.CLOUD_RUN_SERVICE }}
+          region: ${{ vars.GCP_REGION }}
+          image: ${{ vars.GCP_REGION }}-docker.pkg.dev/${{ vars.GCP_PROJECT_ID }}/${{ vars.ARTIFACT_REPO }}/namplee:${{ github.sha }}
+          flags: '--min-instances=0 --max-instances=2 --port=3000 --allow-unauthenticated'
+
+      - name: Vérifier /api/health
+        if: steps.gcp_check.outputs.enabled == 'true'
+        run: |
+          curl -fsS --retry 5 --retry-delay 3 "${{ steps.deploy.outputs.url }}/api/health"
+
+  deploy-production:
+    name: Déploiement Production (Validation manuelle — §16.4)
+    if: >-
+      startsWith(github.ref, 'refs/tags/v') ||
+      (github.event_name == 'workflow_dispatch' && inputs.target == 'production')
+    runs-on: ubuntu-latest
+    environment: production
+    steps:
+      - name: Vérifier activation GCP
+        id: gcp_check
+        run: |
+          if [ -z "${{ vars.GCP_PROJECT_ID }}" ] || [ -z "${{ vars.GCP_WORKLOAD_IDENTITY_PROVIDER }}" ]; then
+            echo "enabled=false" >> "$GITHUB_OUTPUT"
+            echo "GCP_PROJECT_ID ou GCP_WORKLOAD_IDENTITY_PROVIDER non configuré — déploiement production ignoré (voir docs/DEPLOIEMENT_ETAPE_1_14.md)."
+          else
+            echo "enabled=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      - uses: actions/checkout@v4
+        if: steps.gcp_check.outputs.enabled == 'true'
+
+      - uses: pnpm/action-setup@v4
+        if: steps.gcp_check.outputs.enabled == 'true'
+        with:
+          version: 10.12.1
+
+      - uses: actions/setup-node@v4
+        if: steps.gcp_check.outputs.enabled == 'true'
+        with:
+          node-version: 24
+          cache: pnpm
+
+      - name: Appliquer les migrations sur la base production (§5.2)
+        if: steps.gcp_check.outputs.enabled == 'true'
+        env:
+          DATABASE_URL: ${{ secrets.DATABASE_URL_DIRECT }}
+          DATABASE_URL_DIRECT: ${{ secrets.DATABASE_URL_DIRECT }}
+          PAYLOAD_SECRET: ${{ secrets.PAYLOAD_SECRET }}
+        run: |
+          pnpm install --frozen-lockfile
+          pnpm run db:migrate
+
+      - name: Authentification GCP (Workload Identity Federation)
+        if: steps.gcp_check.outputs.enabled == 'true'
+        uses: google-github-actions/auth@v2
+        with:
+          workload_identity_provider: ${{ vars.GCP_WORKLOAD_IDENTITY_PROVIDER }}
+          service_account: ${{ vars.GCP_SERVICE_ACCOUNT }}
+
+      - name: Configurer Docker Artifact Registry
+        if: steps.gcp_check.outputs.enabled == 'true'
+        run: gcloud auth configure-docker "${{ vars.GCP_REGION }}-docker.pkg.dev" --quiet
+
+      - name: Construire et publier l'image Docker versionnée
+        if: steps.gcp_check.outputs.enabled == 'true'
+        env:
+          IMAGE_URI: ${{ vars.GCP_REGION }}-docker.pkg.dev/${{ vars.GCP_PROJECT_ID }}/${{ vars.ARTIFACT_REPO }}/namplee:${{ github.ref_name }}
+        run: |
+          docker build -f docker/Dockerfile -t "$IMAGE_URI" .
+          docker push "$IMAGE_URI"
+
+      - name: Déployer sur Cloud Run (production)
+        if: steps.gcp_check.outputs.enabled == 'true'
+        id: deploy
+        uses: google-github-actions/deploy-cloudrun@v2
+        with:
+          service: ${{ vars.CLOUD_RUN_SERVICE }}
+          region: ${{ vars.GCP_REGION }}
+          image: ${{ vars.GCP_REGION }}-docker.pkg.dev/${{ vars.GCP_PROJECT_ID }}/${{ vars.ARTIFACT_REPO }}/namplee:${{ github.ref_name }}
+          flags: '--min-instances=0 --max-instances=5 --port=3000 --allow-unauthenticated'
+
+      - name: Vérifier /api/health en production
+        if: steps.gcp_check.outputs.enabled == 'true'
+        run: |
+          curl -fsS --retry 5 --retry-delay 3 "${{ steps.deploy.outputs.url }}/api/health"

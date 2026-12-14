@@ -1,0 +1,89 @@
+{
+  "name": "namplee-boutique",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "packageManager": "pnpm@10.12.1",
+  "engines": {
+    "node": ">=22.0.0"
+  },
+  "scripts": {
+    "dev": "next dev",
+    "build": "next build",
+    "start": "next start",
+    "lint": "eslint src scripts seeds tests",
+    "format:check": "prettier --check \"src/**/*.{ts,tsx,css,json}\" \"scripts/**/*.ts\" \"seeds/**/*.ts\" \"tests/**/*.ts\"",
+    "typecheck": "tsc --noEmit",
+    "depcruise": "depcruise src --config .dependency-cruiser.cjs",
+    "db:generate:commerce": "drizzle-kit generate",
+    "db:check:commerce": "drizzle-kit check",
+    "db:migrate": "tsx --env-file-if-exists=.env scripts/db-migrate.ts",
+    "db:seed": "tsx --env-file-if-exists=.env seeds/index.ts",
+    "db:seed:demo": "tsx --env-file-if-exists=.env seeds/demo-local.ts",
+    "payload": "payload",
+    "payload:importmap": "payload generate:importmap",
+    "payload:types": "payload generate:types",
+    "test:unit": "vitest run --project unit",
+    "test:integration": "vitest run --project integration --no-file-parallelism",
+    "test:e2e": "playwright test",
+    "test": "vitest run --project unit"
+  },
+  "dependencies": {
+    "@aws-sdk/client-s3": "^3.900.0",
+    "@fontsource-variable/albert-sans": "^5.3.1",
+    "@fontsource-variable/fraunces": "^5.3.1",
+    "@google/genai": "^3.8.0",
+    "@payloadcms/db-postgres": "3.94.2",
+    "@payloadcms/next": "3.94.2",
+    "@payloadcms/richtext-lexical": "3.94.2",
+    "@payloadcms/storage-s3": "3.94.2",
+    "@payloadcms/translations": "3.94.2",
+    "@payloadcms/ui": "3.94.2",
+    "@tailwindcss/postcss": "^4.1.0",
+    "better-auth": "^1.7.30",
+    "drizzle-orm": "0.45.2",
+    "graphql": "^16.10.0",
+    "libphonenumber-js": "^1.12.0",
+    "next": "15.4.11",
+    "next-intl": "^4.0.0",
+    "nodemailer": "^10.6.4",
+    "payload": "3.94.2",
+    "pg": "8.20.0",
+    "pino": "^9.6.0",
+    "postcss": "^8.5.0",
+    "react": "19.2.9",
+    "react-dom": "19.2.9",
+    "sharp": "^0.34.0",
+    "tailwindcss": "^4.1.0",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@eslint/js": "^9.25.0",
+    "@playwright/test": "^1.51.1",
+    "@types/node": "^22.15.0",
+    "@types/nodemailer": "^8.0.2",
+    "@types/pg": "8.20.0",
+    "@types/react": "^19.2.0",
+    "@types/react-dom": "^19.2.0",
+    "dependency-cruiser": "^16.10.0",
+    "drizzle-kit": "0.31.7",
+    "eslint": "^9.25.0",
+    "fast-check": "^4.1.0",
+    "pnpm": "10.12.1",
+    "prettier": "^3.5.0",
+    "tsx": "^4.19.0",
+    "typescript": "^5.8.3",
+    "typescript-eslint": "^8.30.0",
+    "vitest": "^3.1.0"
+  },
+  "pnpm": {
+    "overrides": {
+      "drizzle-orm": "0.45.2",
+      "pg": "8.20.0"
+    },
+    "onlyBuiltDependencies": [
+      "esbuild",
+      "sharp"
+    ]
+  }
+}

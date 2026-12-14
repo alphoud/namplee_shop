@@ -1,0 +1,48 @@
+services:
+  postgres:
+    image: postgres:17-alpine
+    container_name: namplee_postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-namplee}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-namplee_local_dev}
+      POSTGRES_DB: ${POSTGRES_DB:-namplee}
+    ports:
+      # Port 5433 par défaut pour éviter les collisions avec un Postgres existant sur 5432
+      - '127.0.0.1:${POSTGRES_PORT:-5433}:5432'
+    volumes:
+      - namplee_pgdata:/var/lib/postgresql/data
+      - ./postgres/init.sql:/docker-entrypoint-initdb.d/01-init.sql:ro
+    healthcheck:
+      test: ['CMD-SHELL', 'pg_isready -U ${POSTGRES_USER:-namplee} -d ${POSTGRES_DB:-namplee}']
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  s3:
+    image: rustfs/rustfs:latest
+    container_name: namplee_s3
+    restart: unless-stopped
+    environment:
+      RUSTFS_ACCESS_KEY: ${S3_ACCESS_KEY_ID:-namplee_minio}
+      RUSTFS_SECRET_KEY: ${S3_SECRET_ACCESS_KEY:-namplee_minio_local}
+      RUSTFS_ADDRESS: 0.0.0.0:9000
+      RUSTFS_CONSOLE_ADDRESS: 0.0.0.0:9001
+      RUSTFS_CONSOLE_ENABLE: 'true'
+    ports:
+      - '127.0.0.1:${MINIO_API_PORT:-9000}:9000'
+      - '127.0.0.1:${MINIO_CONSOLE_PORT:-9001}:9001'
+    volumes:
+      - namplee_s3data:/data
+
+  mailpit:
+    image: axllent/mailpit:latest
+    container_name: namplee_mailpit
+    restart: unless-stopped
+    ports:
+      - '127.0.0.1:${MAILPIT_SMTP_PORT:-1025}:1025'
+      - '127.0.0.1:${MAILPIT_WEB_PORT:-8025}:8025'
+
+volumes:
+  namplee_pgdata:
+  namplee_s3data:

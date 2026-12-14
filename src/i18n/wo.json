@@ -1,0 +1,160 @@
+{
+  "brand": {
+    "name": "Namp'lee",
+    "tagline": "Chantilly bu karité bu ñu defar ak loxo ci Ndakaaru.",
+    "meaning": "janq bu ndaw",
+    "logoAriaLabel": "Namp'lee — dellu ci bunt bi"
+  },
+  "nav": {
+    "shop": "Butik",
+    "journal": "Téere",
+    "story": "Sunu cosaan",
+    "track": "Topp komànd",
+    "faq": "Laaj yi",
+    "account": "Sama kont",
+    "cart": "Panye",
+    "cartCount": "Panye ({count})",
+    "skipToContent": "Dem ci li ci biir"
+  },
+  "home": {
+    "announcementDefault": "Yóbbu ci Ndakaaru ci 24–48 h · Baax na te amul fay bu àggee 10 000 F CFA",
+    "heroEyebrow": "Atelye bu loxo · Ndakaaru, Senegaal",
+    "heroWolof": "Dalal ak jàmm",
+    "heroTitle": "Chantilly bu karité, ñu defar ko ndank ndank ci Ndakaaru.",
+    "heroSubtitle": "Ay matukaay yu set, yu nooy te baax ci der ak kawar, ngir njaboot gi yépp.",
+    "heroCtaPrimary": "Xool butik bi",
+    "heroCtaSecondary": "Komànde ngir sa mbokk",
+    "productsEyebrow": "Téere atelye bi",
+    "productsTitle": "Sunu chantilly yi fii nekk",
+    "productsViewAll": "Xool butik bi yépp",
+    "diasporaCta": "Yónnee sa mbokk"
+  },
+  "shop": {
+    "title": "Butik bi",
+    "subtitle": "Sunu chantilly karité yépp yi ñu defar ci Ndakaaru. Yi nekk ci stock ñooy njëkk.",
+    "filterForWhom": "Ngir kan",
+    "filterNeed": "Li nga soxla",
+    "filterAll": "Xool lépp",
+    "resetFilters": "Fey tànn yi",
+    "badgeNew": "Lu bees",
+    "badgeOutOfStock": "Jeex na",
+    "badgeLowStock": "Des na {count} rekk",
+    "badgeInStock": "Nekk na",
+    "quickAdd": "Yokk ci panye",
+    "adding": "Yokk…",
+    "notifyMe": "Yëgal ma",
+    "viewProduct": "Xool"
+  },
+  "product": {
+    "breadcrumbHome": "Bunt bi",
+    "breadcrumbShop": "Butik",
+    "deliveryPromise": "Yóbbu ci Ndakaaru ci 24–48 h · Amul fay bu àggee 10 000 F CFA",
+    "formatLabel": "Dayo",
+    "quantityLabel": "Lim",
+    "addToCart": "Yokk ci panye",
+    "addedToCart": "Yokk nañu ko",
+    "outOfStockTitle": "Lii jeex na ci jamono jii",
+    "backInStockSubmit": "Yëgal ma bu dellusee",
+    "backInStockSuccess": "Jërëjëf ! Dinanu la yëgal bu ñu ko defaraatee."
+  },
+  "cart": {
+    "title": "Sa panye",
+    "emptyTitle": "Sa panye dafa wéet",
+    "emptyCta": "Xool butik bi",
+    "freeShippingUnlocked": "Yóbbu gi amul fay ci Ndakaaru !",
+    "subtotal": "Ndimbal",
+    "shipping": "Yóbbu",
+    "total": "Lépp",
+    "checkoutCta": "Komànde",
+    "continueShopping": "Kontine jënd",
+    "remove": "Dindi",
+    "close": "Tëj panye bi"
+  },
+  "checkout": {
+    "title": "Mottali sama komànd",
+    "subtitle": "Yóbbu ci Ndakaaru ak li ko wër ba Cees rekk.",
+    "forSelf": "Ngir man",
+    "forSomeoneElse": "Ngir sama mbokk ci Ndakaaru walla Cees",
+    "submit": "Wóoral sama komànd · {total}",
+    "submitting": "Nu ngi koy wóoral…"
+  },
+  "thankYou": {
+    "wolof": "Jërëjëf !",
+    "title": "Jot nañu sa komànd",
+    "whatsappCta": "Wóoral ci WhatsApp",
+    "trackLink": "Topp sama komànd",
+    "backToShop": "Dellu ci butik bi"
+  },
+  "confirm": {
+    "title": "Wóoral sa komànd",
+    "ctaWolof": "Waaw",
+    "ctaRest": ", maa ngi wóoral sama komànd",
+    "confirming": "Wóoral…",
+    "confirmedSuccessTitle": "Jërëjëf, sa komànd wóor na !",
+    "trackCta": "Topp sama komànd"
+  },
+  "track": {
+    "title": "Topp sama komànd",
+    "submit": "Xool fan la tollu",
+    "loading": "Seet…",
+    "status": {
+      "pending_confirmation": "Xaar wóoral",
+      "confirmed": "Wóor na",
+      "preparing": "Nu ngi koy waajal",
+      "ready_for_dispatch": "Pare na ngir dem",
+      "out_for_delivery": "Ngi ci yoon",
+      "delivered": "Agsi na",
+      "delivery_failed": "Fàww ñu jéemaat",
+      "cancelled": "Bayyi nañu ko",
+      "returned": "Dellu na ci atelye bi"
+    }
+  },
+  "account": {
+    "navOverview": "Sama barab",
+    "navOrders": "Samay komànd",
+    "navRecipients": "Samay mbokk",
+    "navSettings": "Tànn yi",
+    "logout": "Génn",
+    "reorderCta": "Komàndaat",
+    "ordersTitle": "Samay komànd",
+    "recipientsTitle": "Samay mbokk (Ndakaaru → Cees)",
+    "settingsTitle": "Tànn yi ak sutura"
+  },
+  "assistant": {
+    "launcherLabel": "Laaj {name}",
+    "welcomeWolof": "Dalal ak jàmm !",
+    "writing": "{name} ngi bind…",
+    "send": "Yónnee",
+    "whatsappCta": "Kontine ci WhatsApp"
+  },
+  "footer": {
+    "goodbyeWolof": "Ba beneen yoon !"
+  },
+  "offline": {
+    "title": "Koneksiyoŋ bi dafa dagg",
+    "body": "Amul solo — xoolal sa koneksiyoŋ te jéemaat.",
+    "retry": "Jéemaat"
+  },
+  "journal": {
+    "eyebrow": "Téere atelye bi · Ndakaaru",
+    "title": "Téere Namp'lee",
+    "readMore": "Jàng li ci biir",
+    "backToJournal": "Dellu ci Téere bi",
+    "readingTime": "{minutes} min jàng",
+    "categories": {
+      "ingredients": "Matukaay yi",
+      "rituels": "Jëfandikoo",
+      "atelier": "Atelye"
+    }
+  },
+  "reviews": {
+    "title": "Xalaatu jëndkat yi",
+    "verifiedBadge": "Jënd bu wóor",
+    "submit": "Yónnee sama xalaat"
+  },
+  "promo": {
+    "label": "Koodu wàññi (su la neexee)",
+    "apply": "Jëfandikoo",
+    "remove": "Dindi"
+  }
+}
