@@ -53,6 +53,11 @@ jobs:
           --health-interval 5s
           --health-timeout 5s
           --health-retries 10
+      mailpit:
+        image: axllent/mailpit:v1.22
+        ports:
+          - 1025:1025
+          - 8025:8025
     env:
       APP_ENV: local
       APP_ROLE: web
@@ -60,8 +65,8 @@ jobs:
       DATABASE_URL: postgresql://namplee:namplee_ci_password@127.0.0.1:5432/namplee_test
       DATABASE_URL_DIRECT: postgresql://namplee:namplee_ci_password@127.0.0.1:5432/namplee_test
       TEST_DATABASE_URL: postgresql://namplee:namplee_ci_password@127.0.0.1:5432/namplee_test
-      PAYLOAD_SECRET: ci-payload-secret-key-at-least-32-chars-long
-      BETTER_AUTH_SECRET: ci-better-auth-secret-key-at-least-32-chars
+      PAYLOAD_SECRET: '00000000000000000000000000000000'
+      BETTER_AUTH_SECRET: '00000000000000000000000000000000'
       S3_ENDPOINT: http://127.0.0.1:9000
       S3_REGION: us-east-1
       S3_BUCKET: namplee-media
@@ -69,20 +74,21 @@ jobs:
       S3_SECRET_ACCESS_KEY: ci_minio_secret
       MEDIA_PUBLIC_BASE_URL: http://127.0.0.1:9000/namplee-media
       EMAIL_PROVIDER: console
+      SMTP_URL: smtp://127.0.0.1:1025
       EMAIL_FROM: Namp'lee <bonjour@namplee.local>
       WHATSAPP_PROVIDER: click_to_chat
       TURNSTILE_SITE_KEY: 1x00000000000000000000AA
       TURNSTILE_SECRET_KEY: 1x0000000000000000000000000000000AA
       RATE_LIMITER: postgres
       JOB_RUNNER: http_tick
-      JOBS_TICK_SECRET: ci-jobs-tick-secret-at-least-24-chars
+      JOBS_TICK_SECRET: '000000000000000000000000'
       CDN_PURGER: none
       LLM_PROVIDER: gemini
       LLM_MODEL: gemini-3.1-flash-lite
       PAYMENT_PROVIDERS: manual
       DELIVERY_PROVIDERS: manual
       WOLOF_ENABLED: 'false'
-      IP_HASH_SALT: ci-ip-hash-salt-16chars
+      IP_HASH_SALT: '0000000000000000'
     steps:
       - uses: actions/checkout@v4
       - uses: pnpm/action-setup@v4

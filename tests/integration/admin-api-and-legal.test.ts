@@ -86,8 +86,11 @@ describe('API Admin RBAC HTTP (T-SEC-01) & Export/Anonymisation RGPD/CDP (§12.6
 
   afterAll(async () => {
     await closeCommercePool()
-    if (payload && typeof payload.db.destroy === 'function') {
-      await payload.db.destroy()
+    if (payload) {
+      if (typeof payload.db.destroy === 'function') {
+        await payload.db.destroy()
+      }
+      await (payload.db as unknown as { pool?: { end?: () => Promise<void> } }).pool?.end?.()
     }
     await pool.end()
   })

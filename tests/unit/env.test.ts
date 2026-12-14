@@ -22,7 +22,7 @@ function validLocalEnv(): Record<string, string> {
     WHATSAPP_PROVIDER: 'click_to_chat',
     RATE_LIMITER: 'postgres',
     JOB_RUNNER: 'http_tick',
-    JOBS_TICK_SECRET: 'jobs-tick-secret-at-least-24-chars',
+    JOBS_TICK_SECRET: '000000000000000000000000',
     CDN_PURGER: 'none',
     LLM_PROVIDER: 'gemini',
     PAYMENT_PROVIDERS: 'manual',

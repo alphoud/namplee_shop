@@ -2,6 +2,7 @@ import { drizzle } from 'drizzle-orm/node-postgres'
 import { getPayload, type Payload } from 'payload'
 import { Pool } from 'pg'
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
+import { closeCommercePool } from '@/adapters/db/drizzle/client'
 import { DrizzleCartRepository } from '@/adapters/db/drizzle/repositories/cart-repository'
 import { DrizzleInventoryRepository } from '@/adapters/db/drizzle/repositories/inventory-repository'
 import * as schema from '@/adapters/db/drizzle/schema'
@@ -25,8 +26,12 @@ describe('Catalogue Payload, RBAC atelier (T-SEC-01) & Panier sans réservation 
   })
 
   afterAll(async () => {
-    if (payload && typeof payload.db.destroy === 'function') {
-      await payload.db.destroy()
+    await closeCommercePool()
+    if (payload) {
+      if (typeof payload.db.destroy === 'function') {
+        await payload.db.destroy()
+      }
+      await (payload.db as unknown as { pool?: { end?: () => Promise<void> } }).pool?.end?.()
     }
     await pool.end()
   })

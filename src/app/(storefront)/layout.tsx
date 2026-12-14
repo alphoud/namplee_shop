@@ -13,6 +13,8 @@ import { ServiceWorkerRegistrar } from '@/components/storefront/ServiceWorkerReg
 import { getContainer } from '@/config/container'
 import './globals.css'
 
+export const dynamic = 'force-dynamic'
+
 export const metadata: Metadata = {
   title: {
     default: "Namp'lee — Chantilly de karité artisanale à Dakar",
